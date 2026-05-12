@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Order food from Thrippekulam Palace - Authentic Kerala Toddy Shop">
+    <title>Menu | Thrippekulam Palace</title>
+    <link rel="stylesheet" href="/shared/global.css">
+    <link rel="stylesheet" href="/shared/components.css">
+    <link rel="stylesheet" href="/customer/menu.css">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+    <!-- Phone Login Modal -->
+    <div class="modal-overlay" id="phoneModal">
+        <div class="modal" style="max-width:380px">
+            <div style="text-align:center">
+                <div class="brand-icon-sm">🌴</div>
+                <h2 style="margin:12px 0 4px; font-size:1.3rem">Welcome to</h2>
+                <h1 class="text-gradient" style="font-size:1.5rem; margin-bottom:4px">Thrippekulam Palace</h1>
+                <p class="table-badge-modal" id="tableBadgeModal">Table 1</p>
+                <p style="color:var(--text-muted); font-size:0.85rem; margin:16px 0">Enter your phone number to start ordering</p>
+            </div>
+            <form onsubmit="handlePhoneSubmit(event)" style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex; gap:8px; align-items:center">
+                    <span style="background:var(--bg-elevated); padding:12px 14px; border-radius:var(--radius-md); border:1px solid var(--border); color:var(--text-secondary); font-size:0.95rem">+91</span>
+                    <input type="tel" class="input" id="phoneInput" placeholder="Phone number" maxlength="10" pattern="[0-9]{10}" required style="flex:1; padding:12px 14px; font-size:1rem">
+                </div>
+                <input type="text" class="input" id="customerName" placeholder="Your name (optional)" style="padding:12px 14px">
+                <button type="submit" class="btn btn-primary btn-lg btn-full">Start Ordering →</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="menu-app" id="menuApp" style="display:none">
+        <!-- Hero Header -->
+        <header class="hero-header" id="heroHeader">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <div class="hero-top">
+                    <div class="table-tag" id="tableTag">🪑 Table 1</div>
+                    <div class="dine-in-tag">🍽️ Dine-in</div>
+                </div>
+                <h1 class="hero-title">Thrippekulam Palace</h1>
+                <p class="hero-subtitle">Authentic Kerala Toddy Shop • Est. 2024</p>
+                <div class="hero-meta">
+                    <span class="meta-item">⭐ 4.5</span>
+                    <span class="meta-dot">•</span>
+                    <span class="meta-item">🕐 30-45 min</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Offers Carousel -->
+        <section class="offers-section" id="offersSection">
+            <div class="offers-scroll" id="offersScroll"></div>
+        </section>
+
+        <!-- Sticky Category Nav -->
+        <nav class="category-nav" id="categoryNav">
+            <div class="category-pills" id="categoryPills"></div>
+        </nav>
+
+        <!-- Menu Sections -->
+        <main class="menu-sections" id="menuSections"></main>
+
+        <!-- Floating Cart Bar -->
+        <div class="cart-bar" id="cartBar" onclick="openCart()">
+            <div class="cart-bar-left">
+                <span class="cart-count" id="cartCount">0</span>
+                <span>items</span>
+                <span class="cart-bar-divider">|</span>
+                <span class="cart-total" id="cartTotal">₹0</span>
+            </div>
+            <div class="cart-bar-right">
+                View Cart <span class="cart-arrow">→</span>
+            </div>
+        </div>
+
+        <!-- Cart Drawer -->
+        <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
+        <div class="drawer" id="cartDrawer">
+            <div class="drawer-handle"></div>
+            <div class="cart-header">
+                <h2>Your Order</h2>
+                <button class="btn btn-ghost btn-sm" onclick="closeCart()">✕</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-footer" id="cartFooter">
+                <div class="cart-summary">
+                    <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+                </div>
+                <textarea class="input" id="orderNotes" placeholder="Any special instructions..." rows="2" style="resize:none; margin:12px 0"></textarea>
+                <button class="btn btn-primary btn-lg btn-full" id="placeOrderBtn" onclick="placeOrder()">
+                    Place Order
+                </button>
+            </div>
+        </div>
+
+        <!-- Order Status Tracker -->
+        <div class="order-tracker" id="orderTracker" style="display:none">
+            <div class="tracker-header" onclick="toggleTracker()">
+                <div class="tracker-title">
+                    <span class="tracker-pulse"></span>
+                    <span>Order Status</span>
+                </div>
+                <span class="tracker-toggle" id="trackerToggle">▲</span>
+            </div>
+            <div class="tracker-body" id="trackerBody">
+                <div class="tracker-orders" id="trackerOrders"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/shared/utils.js"></script>
+    <script src="/customer/menu.js"></script>
+</body>
+</html>

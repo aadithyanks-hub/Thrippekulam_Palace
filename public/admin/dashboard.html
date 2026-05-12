@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | Thrippekulam Palace</title>
+    <link rel="stylesheet" href="/shared/global.css">
+    <link rel="stylesheet" href="/shared/components.css">
+    <link rel="stylesheet" href="/admin/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span style="font-size:1.5rem">👑</span>
+            <h2>Thrippekulam Palace</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</a>
+            <a class="nav-item" data-page="orders" onclick="showPage('orders')">📦 Orders</a>
+            <a class="nav-item" data-page="menu" onclick="showPage('menu')">🍽️ Menu Management</a>
+            <a class="nav-item" data-page="tables" onclick="showPage('tables')">🪑 Tables & QR</a>
+        </nav>
+        <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border)">
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px">Logged in as Owner</div>
+            <button class="btn btn-ghost btn-sm btn-full" onclick="logout()">🚪 Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="mobile-topbar">
+            <button class="btn btn-icon btn-ghost" onclick="toggleSidebar()">☰</button>
+            <span class="topbar-brand" style="font-size:1rem">👑 Owner Dashboard</span>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <div class="header-right">
+                    <span class="live-indicator"><span class="live-dot-sm"></span> Live</span>
+                    <span class="date-display" id="dateDisplay"></span>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-tile animate-fade-in delay-1">
+                    <div class="stat-icon" style="background:var(--primary-glow); color:var(--primary-light)">💰</div>
+                    <div class="stat-label">Today's Sales</div>
+                    <div class="stat-value" id="statSales">₹0</div>
+                    <div class="stat-change" id="statSalesChange"></div>
+                </div>
+                <div class="stat-tile animate-fade-in delay-2">
+                    <div class="stat-icon" style="background:var(--info-bg); color:var(--info)">📦</div>
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="statOrders">0</div>
+                </div>
+                <div class="stat-tile animate-fade-in delay-3">
+                    <div class="stat-icon" style="background:var(--success-bg); color:var(--success)">👥</div>
+                    <div class="stat-label">Tables Served</div>
+                    <div class="stat-value" id="statCustomers">0</div>
+                </div>
+                <div class="stat-tile animate-fade-in delay-4">
+                    <div class="stat-icon" style="background:var(--accent-glow); color:var(--accent)">📈</div>
+                    <div class="stat-label">Avg Order Value</div>
+                    <div class="stat-value" id="statAvg">₹0</div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Sales Trend (Last 7 Days)</h3>
+                    </div>
+                    <canvas id="salesChart"></canvas>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header"><h3>Revenue by Category</h3></div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <div class="chart-header"><h3>🏆 Most Popular Items</h3></div>
+                    <div id="popularItems"></div>
+                </div>
+                <div class="card chart-card">
+                    <div class="chart-header"><h3>⚠️ Low Stock Alerts</h3></div>
+                    <div id="lowStockAlerts"></div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="card chart-card" style="flex:1">
+                    <div class="chart-header"><h3>Profit / Loss Analysis</h3></div>
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Page -->
+        <div class="page" id="page-orders">
+            <div class="page-header"><h1>Order History</h1></div>
+            <div class="card" style="overflow-x:auto">
+                <table class="data-table" id="ordersTable">
+                    <thead><tr><th>Order #</th><th>Table</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+                    <tbody id="ordersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Menu Management Page -->
+        <div class="page" id="page-menu">
+            <div class="page-header">
+                <h1>Menu Management</h1>
+                <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">+ Add Item</button>
+            </div>
+            <div class="menu-manage-grid" id="menuManageGrid"></div>
+        </div>
+
+        <!-- Tables & QR Page -->
+        <div class="page" id="page-tables">
+            <div class="page-header"><h1>Tables & QR Codes</h1></div>
+            <div class="tables-grid" id="tablesGrid"></div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Item Modal -->
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal" style="max-width:550px">
+            <div class="modal-header">
+                <h3 id="itemModalTitle">Add Menu Item</h3>
+                <button class="modal-close" onclick="closeItemModal()">✕</button>
+            </div>
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="editItemId">
+                <div class="form-grid">
+                    <div class="input-group"><label>Name *</label><input class="input" id="itemName" required></div>
+                    <div class="input-group"><label>Category *</label><select class="select" id="itemCategory" required></select></div>
+                    <div class="input-group"><label>Price (₹) *</label><input type="number" class="input" id="itemPrice" required min="1"></div>
+                    <div class="input-group"><label>Cost Price (₹)</label><input type="number" class="input" id="itemCost" min="0"></div>
+                    <div class="input-group" style="grid-column:1/-1"><label>Description</label><textarea class="input" id="itemDesc" rows="2"></textarea></div>
+                    <div class="input-group"><label>Offer Price (₹)</label><input type="number" class="input" id="itemOfferPrice" min="0"></div>
+                    <div class="input-group" style="display:flex;flex-direction:row;gap:16px;align-items:center;padding-top:20px">
+                        <label><input type="checkbox" id="itemVeg"> Veg</label>
+                        <label><input type="checkbox" id="itemSpecial"> Special</label>
+                        <label><input type="checkbox" id="itemOffer"> In Offer</label>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button type="button" class="btn btn-secondary" onclick="closeItemModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/shared/utils.js"></script>
+    <script src="/admin/dashboard.js"></script>
+</body>
+</html>

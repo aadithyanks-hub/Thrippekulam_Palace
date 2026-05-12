@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Thrippekulam Palace - Authentic Kerala Toddy Shop. Digital ordering system for dine-in customers.">
+    <title>Thrippekulam Palace | Kerala Toddy Shop</title>
+    <link rel="stylesheet" href="/shared/global.css">
+    <link rel="stylesheet" href="/shared/components.css">
+    <style>
+        .landing {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .landing::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(46, 125, 50, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(255, 143, 0, 0.06) 0%, transparent 50%);
+            animation: spin 60s linear infinite;
+        }
+        .landing-card {
+            position: relative;
+            z-index: 1;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl) var(--space-xl);
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+        .brand-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-lg);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 8px 32px var(--primary-glow);
+        }
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: var(--space-xl);
+        }
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        .login-form .input {
+            text-align: center;
+            padding: 14px;
+            font-size: 1rem;
+        }
+        .role-tabs {
+            display: flex;
+            gap: var(--space-xs);
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            margin-bottom: var(--space-lg);
+        }
+        .role-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+        .role-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin: var(--space-lg) 0;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: 12px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            font-size: 0.9rem;
+        }
+        .quick-link:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+            color: var(--text-primary);
+            transform: translateX(4px);
+        }
+        .quick-link .link-icon {
+            font-size: 1.3rem;
+        }
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            display: none;
+            padding: var(--space-sm);
+            background: var(--danger-bg);
+            border-radius: var(--radius-sm);
+        }
+        .coconut-trees {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            opacity: 0.03;
+            font-size: 6rem;
+            display: flex;
+            justify-content: space-around;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="landing">
+        <div class="landing-card">
+            <div class="brand-icon">🌴</div>
+            <h1 class="brand-title">Thrippekulam Palace</h1>
+            <p class="brand-subtitle">Authentic Kerala Toddy Shop Experience</p>
+
+            <div class="role-tabs" id="roleTabs">
+                <button class="role-tab active" data-role="admin" onclick="setRole('admin')">👑 Admin</button>
+                <button class="role-tab" data-role="kitchen" onclick="setRole('kitchen')">🍳 Kitchen</button>
+            </div>
+
+            <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                <input type="text" class="input" id="username" placeholder="Username" autocomplete="username" required>
+                <input type="password" class="input" id="password" placeholder="Password" autocomplete="current-password" required>
+                <div class="error-msg" id="errorMsg"></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-full" id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider">or scan QR to order</div>
+
+            <div class="quick-links">
+                <a href="/customer/menu.html?table=1&zone=AC&num=1" class="quick-link">
+                    <span class="link-icon">📱</span>
+                    <span>Demo Customer View (Table 1)</span>
+                </a>
+                <a href="/customer/menu.html?table=2&zone=AC&num=2" class="quick-link">
+                    <span class="link-icon">📱</span>
+                    <span>Demo Customer View (Table 2)</span>
+                </a>
+            </div>
+        </div>
+        <div class="coconut-trees">🌴🌴🌴🌴🌴</div>
+    </div>
+
+    <script src="/shared/utils.js"></script>
+    <script>
+        let selectedRole = 'admin';
+
+        function setRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-role="${role}"]`).classList.add('active');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            
+            btn.innerHTML = '<span class="spinner"></span> Signing in...';
+            btn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            try {
+                const data = await api('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+
+                localStorage.setItem('tp_token', data.token);
+                localStorage.setItem('tp_role', data.user.role);
+                localStorage.setItem('tp_user', JSON.stringify(data.user));
+
+                showToast(`Welcome, ${data.user.displayName}!`, 'success');
+
+                setTimeout(() => {
+                    if (data.user.role === 'admin') {
+                        window.location.href = '/admin/dashboard.html';
+                    } else {
+                        window.location.href = '/kitchen/dashboard.html';
+                    }
+                }, 500);
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.style.display = 'block';
+                btn.innerHTML = 'Sign In';
+                btn.disabled = false;
+            }
+        }
+
+        // Auto-redirect if already logged in
+        if (isLoggedIn()) {
+            const role = getRole();
+            if (role === 'admin') window.location.href = '/admin/dashboard.html';
+            else if (role === 'kitchen') window.location.href = '/kitchen/dashboard.html';
+        }
+    </script>
+</body>
+</html>
