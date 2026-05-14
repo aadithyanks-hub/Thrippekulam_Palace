@@ -13,6 +13,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (socket) {
         socket.emit('join:admin');
         socket.on('order:new', () => { loadDashboard(); showToast('🔔 New order received!', 'info'); });
+        socket.on('order:cancelled', (data) => {
+            loadDashboard();
+            showToast(`❌ ${data.message}`, 'error', 10000); // 10 second duration for visibility
+        });
     }
     loadDashboard();
 });
